@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { createClient } from "@/lib/supabase/server";
 
 const FEATURES = [
@@ -65,6 +66,7 @@ export default async function LandingPage() {
             Finanças
           </Link>
           <nav className="flex items-center gap-2">
+            <ThemeToggle />
             {user ? (
               <Button asChild size="sm">
                 <Link href="/dashboard">Ir para o Dashboard</Link>

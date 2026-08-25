@@ -61,23 +61,32 @@ export type DashboardSummary = {
   totalReceitas: number;
   totalDespesas: number;
   saldo: number;
-  byCategory: { category: string; total: number }[];
+  despesasByCategory: { category: string; total: number }[];
+  receitasByCategory: { category: string; total: number }[];
 };
+
+function groupByCategory(transactions: Transaction[]) {
+  const byCategory = new Map<string, number>();
+  for (const t of transactions) {
+    byCategory.set(
+      t.category,
+      (byCategory.get(t.category) ?? 0) + Number(t.amount)
+    );
+  }
+  return Array.from(byCategory.entries())
+    .map(([category, total]) => ({ category, total }))
+    .sort((a, b) => b.total - a.total);
+}
 
 export function summarize(transactions: Transaction[]): DashboardSummary {
   let totalReceitas = 0;
   let totalDespesas = 0;
-  const byCategory = new Map<string, number>();
 
   for (const t of transactions) {
     if (t.type === "receita") {
       totalReceitas += Number(t.amount);
     } else {
       totalDespesas += Number(t.amount);
-      byCategory.set(
-        t.category,
-        (byCategory.get(t.category) ?? 0) + Number(t.amount)
-      );
     }
   }
 
@@ -85,8 +94,11 @@ export function summarize(transactions: Transaction[]): DashboardSummary {
     totalReceitas,
     totalDespesas,
     saldo: totalReceitas - totalDespesas,
-    byCategory: Array.from(byCategory.entries())
-      .map(([category, total]) => ({ category, total }))
-      .sort((a, b) => b.total - a.total),
+    despesasByCategory: groupByCategory(
+      transactions.filter((t) => t.type === "despesa")
+    ),
+    receitasByCategory: groupByCategory(
+      transactions.filter((t) => t.type === "receita")
+    ),
   };
 }

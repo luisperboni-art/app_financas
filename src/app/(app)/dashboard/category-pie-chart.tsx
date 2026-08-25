@@ -12,13 +12,15 @@ import { formatCurrency } from "@/lib/format";
 
 export function CategoryPieChart({
   data,
+  emptyMessage = "Nenhum lançamento registrado neste mês.",
 }: {
   data: { category: string; total: number }[];
+  emptyMessage?: string;
 }) {
   if (data.length === 0) {
     return (
       <div className="flex aspect-video items-center justify-center text-sm text-muted-foreground">
-        Nenhuma despesa registrada neste mês.
+        {emptyMessage}
       </div>
     );
   }
@@ -35,7 +37,7 @@ export function CategoryPieChart({
 
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-      <ChartContainer config={config} className="mx-auto aspect-square max-h-56 sm:mx-0">
+      <ChartContainer config={config} className="mx-auto size-56 shrink-0 sm:mx-0">
         <PieChart>
           <ChartTooltip
             content={

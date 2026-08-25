@@ -3,9 +3,16 @@ import { ArrowDownRight, ArrowUpRight, Wallet } from "lucide-react";
 import { getTransactions, summarize } from "@/lib/transactions";
 import { formatCurrency, MONTH_NAMES } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
 import { MonthPicker } from "@/components/month-picker";
 import { CategoryPieChart } from "./category-pie-chart";
+import { TransactionList } from "./transaction-list";
 
 export default async function DashboardPage({
   searchParams,
@@ -20,6 +27,8 @@ export default async function DashboardPage({
   const transactions = await getTransactions({ month: m, year: y });
   const summary = summarize(transactions);
   const recent = transactions.slice(0, 5);
+  const despesas = transactions.filter((t) => t.type === "despesa");
+  const receitas = transactions.filter((t) => t.type === "receita");
 
   return (
     <div className="space-y-6">
@@ -84,48 +93,50 @@ export default async function DashboardPage({
           <CardHeader>
             <CardTitle>Despesas por categoria</CardTitle>
           </CardHeader>
-          <CardContent>
-            <CategoryPieChart data={summary.byCategory} />
+          <CardContent className="space-y-4">
+            <CategoryPieChart
+              data={summary.despesasByCategory}
+              emptyMessage="Nenhuma despesa registrada neste mês."
+            />
+            <Separator />
+            <TransactionList
+              transactions={despesas}
+              emptyMessage="Nenhuma despesa registrada neste mês."
+            />
           </CardContent>
         </Card>
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Últimas transações</CardTitle>
-            <Button variant="link" asChild className="px-0">
-              <Link href="/transacoes">Ver todas</Link>
-            </Button>
+          <CardHeader>
+            <CardTitle>Receitas por categoria</CardTitle>
           </CardHeader>
-          <CardContent>
-            {recent.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                Nenhuma transação neste mês.
-              </p>
-            ) : (
-              <ul className="space-y-3">
-                {recent.map((t) => (
-                  <li
-                    key={t.id}
-                    className="flex items-center justify-between gap-4 text-sm"
-                  >
-                    <div className="min-w-0">
-                      <p className="truncate font-medium">{t.description}</p>
-                      <p className="text-muted-foreground">{t.category}</p>
-                    </div>
-                    <span
-                      className={`shrink-0 font-medium ${
-                        t.type === "receita" ? "text-income" : "text-expense"
-                      }`}
-                    >
-                      {t.type === "receita" ? "+" : "-"}
-                      {formatCurrency(Number(t.amount))}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
+          <CardContent className="space-y-4">
+            <CategoryPieChart
+              data={summary.receitasByCategory}
+              emptyMessage="Nenhuma receita registrada neste mês."
+            />
+            <Separator />
+            <TransactionList
+              transactions={receitas}
+              emptyMessage="Nenhuma receita registrada neste mês."
+            />
           </CardContent>
         </Card>
       </div>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between">
+          <CardTitle>Últimas transações</CardTitle>
+          <Button variant="link" asChild className="px-0">
+            <Link href="/transacoes">Ver todas</Link>
+          </Button>
+        </CardHeader>
+        <CardContent>
+          <TransactionList
+            transactions={recent}
+            emptyMessage="Nenhuma transação neste mês."
+          />
+        </CardContent>
+      </Card>
     </div>
   );
 }

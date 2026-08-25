@@ -12,6 +12,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { NavLinks } from "@/components/nav-links";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 function SidebarContent({
   email,
@@ -30,9 +31,10 @@ function SidebarContent({
         <NavLinks onNavigate={onNavigate} />
       </nav>
       <div className="border-t p-3">
-        <p className="truncate px-2 pb-2 text-xs text-muted-foreground">
-          {email}
-        </p>
+        <div className="flex items-center justify-between px-2 pb-2">
+          <p className="truncate text-xs text-muted-foreground">{email}</p>
+          <ThemeToggle />
+        </div>
         <form action={logout}>
           <Button
             variant="ghost"
@@ -72,10 +74,14 @@ export function MobileHeader({ email }: { email?: string }) {
           <SidebarContent email={email} onNavigate={() => setOpen(false)} />
         </SheetContent>
       </Sheet>
-      <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
+      <Link
+        href="/dashboard"
+        className="flex flex-1 items-center gap-2 font-semibold"
+      >
         <Wallet className="size-5 text-primary" />
         Finanças
       </Link>
+      <ThemeToggle />
     </header>
   );
 }
